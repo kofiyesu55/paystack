@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Pay with Paystack in GHS</title>
+  <script src="https://js.paystack.co/v1/inline.js"></script>
+</head>
+<body>
+
+  <h2>Select a Product</h2>
+
+  <div>
+    <p>Product A - GHS 1</p>
+    <button onclick="payWithPaystack(1, 'customer@example.com')">Buy Now</button>
+  </div>
+
+  <div>
+    <p>Product B - GHS 120</p>
+    <button onclick="payWithPaystack(120, 'customer@example.com')">Buy Now</button>
+  </div>
+
+  <script>
+    function payWithPaystack(amount, email) {
+      let handler = PaystackPop.setup({
+        key: 'pk_live_de7b0005442a76bf82e6a3736eb83a07c39d50c1', // Replace with your real public key
+        email: email,
+        amount: amount * 100, // Convert GHS to pesewas
+        currency: "GHS", // Ghanaian Cedi
+        ref: '' + Math.floor((Math.random() * 1000000000) + 1), // Random reference
+        callback: function(response) {
+          // Send reference to backend to verify
+          fetch('/verify-payment', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ reference: response.reference })
+          })
+          .then(res => res.json())
+          .then(data => {
+            alert('Payment Successful! Reference: ' + data.reference);
+          })
+          .catch(err => {
+            alert('Payment verification failed.');
+            console.error(err);
+          });
+        },
+        onClose: function() {
+          alert('Transaction cancelled.');
+        }
+      });
+      handler.openIframe();
+
+    }
+    
+  </script>
+
+</body>
+</html>
